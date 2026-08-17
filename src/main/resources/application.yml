@@ -1,0 +1,75 @@
+spring:
+  application:
+    name: ordering-system
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/ordering}
+    username: ${DB_USERNAME:ordering}
+    password: ${DB_PASSWORD:ordering}
+    hikari:
+      maximum-pool-size: ${DB_POOL_SIZE:10}
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+  jackson:
+    time-zone: UTC
+
+server:
+  port: ${SERVER_PORT:8080}
+  error:
+    include-message: never
+    include-stacktrace: never
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,metrics,prometheus
+  endpoint:
+    health:
+      show-details: never
+      probes:
+        enabled: true
+  health:
+    livenessstate:
+      enabled: true
+    readinessstate:
+      enabled: true
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+
+app:
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173,http://localhost:8081}
+  security:
+    jwt:
+      issuer: ordering-system
+      access-token-ttl: PT15M
+      secret: ${JWT_SECRET:}
+      allow-ephemeral-secret: false
+    refresh-token:
+      ttl: P7D
+      cookie-name: ordering_refresh
+      cookie-secure: ${REFRESH_COOKIE_SECURE:false}
+  payment:
+    default-provider: ${PAYMENT_DEFAULT_PROVIDER:sandbox}
+    sandbox:
+      webhook-secret: ${PAYMENT_SANDBOX_WEBHOOK_SECRET:}
+      result-base-url: ${PAYMENT_RESULT_BASE_URL:http://localhost:8081/payment/result}
+
+logging:
+  structured:
+    format:
+      console: ${CONSOLE_LOG_STRUCTURED_FORMAT:ecs}
+  level:
+    root: INFO
+    com.example.ordering: INFO
