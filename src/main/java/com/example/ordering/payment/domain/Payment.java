@@ -118,21 +118,27 @@ public class Payment {
     }
 
     public void activate(PaymentSession session) {
-        if (status != PaymentStatus.PENDING) {
-            throw invalidState("Only a pending payment can receive a provider session");
-        }
         if (session.providerTransactionId() == null || session.providerTransactionId().isBlank()
             || session.paymentUrl() == null || session.paymentUrl().isBlank()) {
             throw new IllegalArgumentException("Payment session must include transaction identity and URL");
         }
+        if (providerTransactionId != null || checkoutUrl != null) {
+            if (session.providerTransactionId().equals(providerTransactionId)
+                && session.paymentUrl().equals(checkoutUrl)) {
+                return;
+            }
+            throw invalidState("Payment already has a different provider session");
+        }
         providerTransactionId = session.providerTransactionId();
         checkoutUrl = session.paymentUrl();
-        status = PaymentStatus.PROCESSING;
+        if (status == PaymentStatus.PENDING) {
+            status = PaymentStatus.PROCESSING;
+        }
     }
 
     public void succeed() {
-        if (status != PaymentStatus.PROCESSING) {
-            throw invalidState("Only a processing payment can succeed");
+        if (status != PaymentStatus.PENDING && status != PaymentStatus.PROCESSING) {
+            throw invalidState("Only a pending or processing payment can succeed");
         }
         status = PaymentStatus.SUCCESS;
     }
@@ -142,6 +148,13 @@ public class Payment {
             throw invalidState("Only a pending or processing payment can fail");
         }
         status = PaymentStatus.FAILED;
+    }
+
+    public void cancel() {
+        if (status != PaymentStatus.PENDING && status != PaymentStatus.PROCESSING) {
+            throw invalidState("Only a pending or processing payment can be cancelled");
+        }
+        status = PaymentStatus.CANCELLED;
     }
 
     private InvalidPaymentStateException invalidState(String message) {

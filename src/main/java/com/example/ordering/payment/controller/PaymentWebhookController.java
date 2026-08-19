@@ -22,7 +22,10 @@ public class PaymentWebhookController {
         this.webhookService = webhookService;
     }
 
-    @PostMapping(value = "/{provider}", consumes = MediaType.APPLICATION_JSON_VALUE)
+    @PostMapping(
+        value = "/{provider}",
+        consumes = {MediaType.APPLICATION_JSON_VALUE, MediaType.APPLICATION_FORM_URLENCODED_VALUE}
+    )
     @Operation(summary = "Receive a signed payment-provider webhook")
     public PaymentWebhookResponse receive(
         @PathVariable String provider,

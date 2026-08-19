@@ -8,11 +8,13 @@ import com.example.ordering.payment.webhook.PaymentWebhookService;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.UUID;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Service;
 import tools.jackson.databind.ObjectMapper;
 
 @Profile("demo")
+@ConditionalOnProperty(prefix = "app.payment.sandbox", name = "enabled", havingValue = "true")
 @Service
 public class SandboxPaymentSimulationService {
 

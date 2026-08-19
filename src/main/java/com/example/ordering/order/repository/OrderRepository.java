@@ -23,6 +23,7 @@ public interface OrderRepository extends JpaRepository<CustomerOrder, Long> {
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("""
         SELECT o FROM CustomerOrder o
+        JOIN FETCH o.user
         WHERE o.orderNumber = :orderNumber AND o.user.publicId = :userPublicId
         """)
     Optional<CustomerOrder> findOwnedForUpdate(

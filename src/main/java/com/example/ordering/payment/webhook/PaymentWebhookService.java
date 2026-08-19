@@ -21,6 +21,6 @@ public class PaymentWebhookService {
     public PaymentWebhookResponse process(String provider, String payload, Map<String, String> headers) {
         PaymentGateway gateway = gatewayRegistry.require(provider);
         VerifiedWebhook verified = gateway.verifyWebhook(payload, headers);
-        return processor.process(gateway.provider(), verified, payload);
+        return processor.process(gateway.provider(), verified);
     }
 }

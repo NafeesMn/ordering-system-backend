@@ -12,12 +12,14 @@ import java.util.Map;
 import java.util.UUID;
 import javax.crypto.Mac;
 import javax.crypto.spec.SecretKeySpec;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
 @Component
+@ConditionalOnProperty(prefix = "app.payment.sandbox", name = "enabled", havingValue = "true")
 public class SandboxPaymentGateway implements PaymentGateway {
 
     public static final String PROVIDER = "sandbox";
@@ -89,7 +91,16 @@ public class SandboxPaymentGateway implements PaymentGateway {
                 case "payment.failed" -> WebhookOutcome.FAILED;
                 default -> WebhookOutcome.IGNORED;
             };
-            return new VerifiedWebhook(eventId, transactionId, eventType, outcome, amount, currency);
+            return new VerifiedWebhook(
+                eventId,
+                transactionId,
+                null,
+                eventType,
+                outcome,
+                amount,
+                currency,
+                payload
+            );
         } catch (PaymentWebhookException exception) {
             throw exception;
         } catch (RuntimeException exception) {

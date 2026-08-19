@@ -4,8 +4,10 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.example.ordering.common.exception.InvalidOrderStateException;
+import com.example.ordering.common.exception.InvalidPaymentStateException;
 import com.example.ordering.order.domain.CustomerOrder;
 import com.example.ordering.order.domain.OrderStatus;
+import com.example.ordering.order.domain.PaymentStatus;
 import java.math.BigDecimal;
 import org.junit.jupiter.api.Test;
 
@@ -38,6 +40,17 @@ class CustomerOrderTest {
             .isInstanceOf(InvalidOrderStateException.class)
             .hasMessageContaining("PREPARING");
         assertThat(paid.getOrderStatus()).isEqualTo(OrderStatus.PAYMENT_CONFIRMED);
+    }
+
+    @Test
+    void providerCancellationKeepsOrderAndPaymentStatesDistinctAndTerminal() {
+        CustomerOrder order = order();
+        order.beginPayment();
+
+        assertThat(order.cancelPayment()).isEqualTo(OrderStatus.PENDING_PAYMENT);
+        assertThat(order.getOrderStatus()).isEqualTo(OrderStatus.CANCELLED);
+        assertThat(order.getPaymentStatus()).isEqualTo(PaymentStatus.CANCELLED);
+        assertThatThrownBy(order::cancelPayment).isInstanceOf(InvalidPaymentStateException.class);
     }
 
     private CustomerOrder order() {

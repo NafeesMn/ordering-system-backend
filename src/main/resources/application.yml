@@ -4,7 +4,7 @@ spring:
   datasource:
     url: ${DB_URL:jdbc:postgresql://localhost:5432/ordering}
     username: ${DB_USERNAME:ordering}
-    password: ${DB_PASSWORD:ordering}
+    password: ${DB_PASSWORD:sapassword}
     hikari:
       maximum-pool-size: ${DB_POOL_SIZE:10}
   jpa:
@@ -23,6 +23,8 @@ spring:
 
 server:
   port: ${SERVER_PORT:8080}
+  tomcat:
+    max-http-form-post-size: 32KB
   error:
     include-message: never
     include-stacktrace: never
@@ -61,15 +63,28 @@ app:
       cookie-name: ordering_refresh
       cookie-secure: ${REFRESH_COOKIE_SECURE:false}
   payment:
-    default-provider: ${PAYMENT_DEFAULT_PROVIDER:sandbox}
+    default-provider: ${PAYMENT_DEFAULT_PROVIDER:bayarcash}
     sandbox:
+      enabled: ${PAYMENT_SANDBOX_ENABLED:false}
       webhook-secret: ${PAYMENT_SANDBOX_WEBHOOK_SECRET:}
-      result-base-url: ${PAYMENT_RESULT_BASE_URL:http://localhost:8081/payment/result}
+      result-base-url: ${PAYMENT_RESULT_BASE_URL:http://localhost:/payment/result}
+    bayarcash:
+      enabled: ${BAYARCASH_ENABLED:true}
+      base-url: ${BAYARCASH_BASE_URL:https://api.console.bayarcash-sandbox.com/v3}
+      api-token: ${BAYARCASH_API_TOKEN:eyJ0eXAiOiJKV1QiLCJhbGciOiJSUzI1NiJ9.eyJhdWQiOiI1IiwianRpIjoiZDM4MjI5ZTQ5NTllYzQ4Mjg5NDU1Yzg1ZmYyMzMwMTQxNTVlYzI4ZjA0MDIyZjc4YzVhOWFkNWZlZDIxZDBjNzYwYmIwYWI2MGY5YjM5ZDMiLCJpYXQiOjE3MjQxNDAwNDEuMDgwNTM1LCJuYmYiOjE3MjQxNDAwNDEuMDgwNTM3LCJleHAiOjIwMzk2NzI4NDEuMDc5OTAxLCJzdWIiOiI2Iiwic2NvcGVzIjpbIioiXX0.Kn6MXwi6d33aZQpnQqq_Ng7b6UeNlZiXIJ-Jth6PmUoRJBTmw4hdAlDQVSJRosHN4giUBm1lquflNnjqpwI9-bBv-ttqF79X3GjW2GMkYzAnvghGyEn5ldQwBQdmp8pjm7o4Pn1faMe81I5rehQLM8rJFnnQsArKzHl6ZHi7w4gMscIsP-ISWnTN7zO0nBNw6KA5ZpGhhPPhM8Zfrq4nmDWtne6-8h1VoFErPTaKu_GfDXma3PnfJaGwGtWJdJePB6wpR_FwrsB8zgByyOilgRTNZiTBHio4-c-T0V1UU48SDojmCEYNuD1iSdQC-MRaAKUaHdWy7kfmyOy7FohmBbqsag8F47UjDD97VoVOmfUYP6FeKGTMOBuqcOcgN42KXs0Pa6juWIHXtOqn6_WFU9oAhuELIRDX8qR_0-CEIQSJxeeKj8AWBcAvgM2iUeD15QTHJAC41EKpLpL31HboNvk4bJfol4vo3j1SBdHMLmZzI3iENBJtGEO-jNgovhzDkPkCu39u0PrA6-La7VqZ3a-6ItvRyVHcR4ud_zl2oHBl-ZggPB92XVV7yNGUOgHpbshptWbcSWR6XeHHkbNU2K9T8y9c62r-R9KzK07fvn0C3bgR7f8wwgBrZn7WR_dC6Rk_pjumCi8UvItFOgDa5TQXgUnZVBFMPZY3h8APQA0}
+      secret-key: ${BAYARCASH_API_SECRET:CBFSkTgiaIcro1lZLyaiD8zyFNaa2Fsa}
+      portal-key: ${BAYARCASH_PORTAL_KEY:e4b653fc62d07b107c9b1b4461b6d3c5}
+      payment-channel: ${BAYARCASH_PAYMENT_CHANNEL:1}
+      return-url: ${BAYARCASH_RETURN_URL:http://localhost:5173/payment/result}
+      callback-url: ${BAYARCASH_CALLBACK_URL:https://webhook.site/fa2732f9-4537-4b56-8d46-1b1783ba7cd1}
+      checkout-host: ${BAYARCASH_CHECKOUT_HOST:console.bayarcash-sandbox.com}
+      connect-timeout: ${BAYARCASH_CONNECT_TIMEOUT:PT5S}
+      read-timeout: ${BAYARCASH_READ_TIMEOUT:PT15S}
 
-logging:
-  structured:
-    format:
-      console: ${CONSOLE_LOG_STRUCTURED_FORMAT:ecs}
+# logging:
+#   structured:
+#     format:
+#      console: ${CONSOLE_LOG_STRUCTURED_FORMAT:ecs}
   level:
     root: INFO
     com.example.ordering: INFO

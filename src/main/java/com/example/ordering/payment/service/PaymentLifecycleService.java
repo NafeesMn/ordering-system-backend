@@ -5,6 +5,7 @@ import com.example.ordering.common.exception.ResourceNotFoundException;
 import com.example.ordering.order.domain.CustomerOrder;
 import com.example.ordering.order.domain.OrderStatus;
 import com.example.ordering.order.domain.OrderStatusHistory;
+import com.example.ordering.order.domain.PaymentStatus;
 import com.example.ordering.order.repository.OrderRepository;
 import com.example.ordering.order.repository.OrderStatusHistoryRepository;
 import com.example.ordering.order.service.OrderInventoryAllocationService;
@@ -89,10 +90,14 @@ public class PaymentLifecycleService {
     }
 
     public PaymentResponse toResponse(Payment payment) {
+        String checkoutUrl = payment.getStatus() == PaymentStatus.PENDING
+            || payment.getStatus() == PaymentStatus.PROCESSING
+            ? payment.getCheckoutUrl()
+            : null;
         return new PaymentResponse(
             payment.getPublicId(), payment.getOrder().getOrderNumber(), payment.getProvider(),
             payment.getProviderTransactionId(), payment.getAmount(), payment.getCurrency(),
-            payment.getStatus(), payment.getCheckoutUrl(), payment.getCreatedAt(), payment.getUpdatedAt()
+            payment.getStatus(), checkoutUrl, payment.getCreatedAt(), payment.getUpdatedAt()
         );
     }
 

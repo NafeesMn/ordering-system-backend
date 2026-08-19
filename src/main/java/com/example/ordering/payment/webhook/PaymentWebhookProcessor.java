@@ -6,6 +6,7 @@ import com.example.ordering.common.metrics.BusinessMetrics;
 import com.example.ordering.order.domain.CustomerOrder;
 import com.example.ordering.order.domain.OrderStatus;
 import com.example.ordering.order.domain.OrderStatusHistory;
+import com.example.ordering.order.domain.PaymentStatus;
 import com.example.ordering.order.repository.OrderStatusHistoryRepository;
 import com.example.ordering.order.service.OrderInventoryAllocationService;
 import com.example.ordering.payment.domain.Payment;
@@ -15,6 +16,7 @@ import com.example.ordering.payment.gateway.VerifiedWebhook;
 import com.example.ordering.payment.gateway.WebhookOutcome;
 import com.example.ordering.payment.repository.PaymentRepository;
 import com.example.ordering.payment.repository.PaymentTransactionRepository;
+import java.util.Optional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -46,13 +48,8 @@ public class PaymentWebhookProcessor {
     }
 
     @Transactional
-    public PaymentWebhookResponse process(String provider, VerifiedWebhook webhook, String rawPayload) {
-        Payment payment = paymentRepository.findByProviderTransactionForUpdate(
-            provider, webhook.providerTransactionId()
-        ).orElseThrow(() -> new ResourceNotFoundException(
-            "PAYMENT_NOT_FOUND",
-            "No payment matches the provider transaction"
-        ));
+    public PaymentWebhookResponse process(String provider, VerifiedWebhook webhook) {
+        Payment payment = findPayment(provider, webhook);
 
         var existingEvent = transactionRepository.findByProviderEventId(webhook.providerEventId());
         if (existingEvent.isPresent()) {
@@ -71,9 +68,19 @@ public class PaymentWebhookProcessor {
             return response(webhook, payment, true);
         }
         validateMoney(payment, webhook);
+        validateOrderReference(payment, webhook);
 
         CustomerOrder order = payment.getOrder();
-        if (webhook.outcome() == WebhookOutcome.SUCCESS) {
+        boolean terminalStateProtected = isTerminal(payment.getStatus());
+        if (terminalStateProtected) {
+            log.atInfo()
+                .addKeyValue("event", "payment_webhook_terminal_state")
+                .addKeyValue("provider", provider)
+                .addKeyValue("providerEventId", webhook.providerEventId())
+                .addKeyValue("paymentId", payment.getPublicId())
+                .addKeyValue("paymentStatus", payment.getStatus())
+                .log("Payment webhook cannot change a terminal payment");
+        } else if (webhook.outcome() == WebhookOutcome.SUCCESS) {
             payment.succeed();
             OrderStatus previous = order.confirmPayment();
             historyRepository.save(new OrderStatusHistory(
@@ -88,15 +95,25 @@ public class PaymentWebhookProcessor {
                 order, previous, OrderStatus.CANCELLED, "PAYMENT:" + provider
             ));
             businessMetrics.paymentFailed();
+        } else if (webhook.outcome() == WebhookOutcome.CANCELLED) {
+            payment.cancel();
+            OrderStatus previous = order.cancelPayment();
+            inventoryAllocationService.restore(order);
+            historyRepository.save(new OrderStatusHistory(
+                order, previous, OrderStatus.CANCELLED, "PAYMENT:" + provider
+            ));
+            businessMetrics.paymentFailed();
         }
 
         paymentRepository.save(payment);
-        String result = "{\"result\":\"" + webhook.outcome() + "\"}";
+        String result = "{\"result\":\""
+            + (terminalStateProtected ? "IGNORED_TERMINAL" : webhook.outcome())
+            + "\"}";
         transactionRepository.saveAndFlush(new PaymentTransaction(
             payment,
             webhook.providerEventId(),
             webhook.eventType(),
-            rawPayload,
+            webhook.auditPayload(),
             result
         ));
         log.atInfo()
@@ -110,6 +127,19 @@ public class PaymentWebhookProcessor {
         return response(webhook, payment, false);
     }
 
+    private Payment findPayment(String provider, VerifiedWebhook webhook) {
+        Optional<Payment> payment = paymentRepository.findByProviderTransactionForUpdate(
+            provider, webhook.providerTransactionId()
+        );
+        if (payment.isEmpty() && webhook.orderNumber() != null && !webhook.orderNumber().isBlank()) {
+            payment = paymentRepository.findByProviderOrderNumberForUpdate(provider, webhook.orderNumber());
+        }
+        return payment.orElseThrow(() -> new ResourceNotFoundException(
+            "PAYMENT_NOT_FOUND",
+            "No payment matches the provider callback"
+        ));
+    }
+
     private void validateMoney(Payment payment, VerifiedWebhook webhook) {
         if (payment.getAmount().compareTo(webhook.amount()) != 0
             || !payment.getCurrency().equals(webhook.currency())) {
@@ -118,6 +148,24 @@ public class PaymentWebhookProcessor {
                 "Webhook amount or currency does not match the payment"
             );
         }
+    }
+
+    private void validateOrderReference(Payment payment, VerifiedWebhook webhook) {
+        if (webhook.orderNumber() != null
+            && !webhook.orderNumber().isBlank()
+            && !payment.getOrder().getOrderNumber().equals(webhook.orderNumber())) {
+            throw new InvalidPaymentStateException(
+                "PAYMENT_ORDER_MISMATCH",
+                "Webhook order reference does not match the payment"
+            );
+        }
+    }
+
+    private boolean isTerminal(PaymentStatus status) {
+        return status == PaymentStatus.SUCCESS
+            || status == PaymentStatus.FAILED
+            || status == PaymentStatus.CANCELLED
+            || status == PaymentStatus.REFUNDED;
     }
 
     private PaymentWebhookResponse response(VerifiedWebhook webhook, Payment payment, boolean duplicate) {

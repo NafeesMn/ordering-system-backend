@@ -37,10 +37,17 @@ public class PaymentService {
         PaymentSession session;
         try {
             session = gateway.createPayment(new PaymentRequest(
-                payment.getPublicId(), orderNumber, payment.getAmount(), payment.getCurrency()
+                payment.getPublicId(),
+                orderNumber,
+                payment.getAmount(),
+                payment.getCurrency(),
+                payment.getOrder().getUser().getName(),
+                payment.getOrder().getUser().getEmail()
             ));
         } catch (RuntimeException exception) {
-            lifecycleService.failInitiation(payment.getPublicId(), gateway.provider());
+            if (!isAmbiguousGatewayResult(exception)) {
+                lifecycleService.failInitiation(payment.getPublicId(), gateway.provider());
+            }
             if (exception instanceof PaymentGatewayException gatewayException) {
                 throw gatewayException;
             }
@@ -55,5 +62,10 @@ public class PaymentService {
 
     public PaymentResponse find(UUID userPublicId, UUID paymentId) {
         return lifecycleService.findOwned(userPublicId, paymentId);
+    }
+
+    private boolean isAmbiguousGatewayResult(RuntimeException exception) {
+        return exception instanceof PaymentGatewayException gatewayException
+            && "PAYMENT_GATEWAY_RESULT_UNKNOWN".equals(gatewayException.getCode());
     }
 }

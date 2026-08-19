@@ -30,6 +30,17 @@ public interface PaymentRepository extends JpaRepository<Payment, Long> {
         @Param("transactionId") String transactionId
     );
 
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("""
+        SELECT p FROM Payment p
+        JOIN FETCH p.order o
+        WHERE p.provider = :provider AND o.orderNumber = :orderNumber
+        """)
+    Optional<Payment> findByProviderOrderNumberForUpdate(
+        @Param("provider") String provider,
+        @Param("orderNumber") String orderNumber
+    );
+
     @Query("""
         SELECT p FROM Payment p
         JOIN FETCH p.order o

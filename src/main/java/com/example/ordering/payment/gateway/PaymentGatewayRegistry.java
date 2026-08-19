@@ -23,6 +23,11 @@ public class PaymentGatewayRegistry {
             Function.identity()
         ));
         this.defaultProvider = defaultProvider.toLowerCase(Locale.ROOT);
+        if (!this.gateways.containsKey(this.defaultProvider)) {
+            throw new IllegalStateException(
+                "Default payment provider '" + this.defaultProvider + "' is not enabled"
+            );
+        }
     }
 
     public PaymentGateway defaultGateway() {

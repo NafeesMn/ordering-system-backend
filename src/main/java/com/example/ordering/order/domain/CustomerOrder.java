@@ -179,6 +179,19 @@ public class CustomerOrder {
         return previous;
     }
 
+    public OrderStatus cancelPayment() {
+        if (orderStatus != OrderStatus.PENDING_PAYMENT || paymentStatus != PaymentStatus.PROCESSING) {
+            throw new InvalidPaymentStateException(
+                "INVALID_PAYMENT_STATE",
+                "This order cannot accept a cancelled payment"
+            );
+        }
+        OrderStatus previous = orderStatus;
+        orderStatus = OrderStatus.CANCELLED;
+        paymentStatus = PaymentStatus.CANCELLED;
+        return previous;
+    }
+
     public void markInventoryRestored() {
         if (!inventoryDeducted) {
             throw new InvalidOrderStateException(

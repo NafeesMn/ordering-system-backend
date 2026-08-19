@@ -7,6 +7,8 @@ public record PaymentRequest(
     UUID paymentId,
     String orderNumber,
     BigDecimal amount,
-    String currency
+    String currency,
+    String payerName,
+    String payerEmail
 ) {
 }

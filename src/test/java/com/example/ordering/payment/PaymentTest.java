@@ -40,8 +40,27 @@ class PaymentTest {
             .isInstanceOf(IllegalArgumentException.class);
         payment.fail();
         assertThat(payment.getStatus()).isEqualTo(PaymentStatus.FAILED);
-        assertThatThrownBy(() -> payment.activate(new PaymentSession("txn", "https://example.test")))
-            .isInstanceOf(InvalidPaymentStateException.class);
+        payment.activate(new PaymentSession("pi_late", "https://checkout.test/payment-intent/pi_late"));
+        assertThat(payment.getStatus()).isEqualTo(PaymentStatus.FAILED);
+        assertThat(payment.getProviderTransactionId()).isEqualTo("pi_late");
+        assertThatThrownBy(() -> payment.activate(new PaymentSession("pi_other", "https://example.test")))
+            .isInstanceOf(InvalidPaymentStateException.class)
+            .hasMessageContaining("different provider session");
+    }
+
+    @Test
+    void providerCancellationIsASeparateTerminalState() {
+        Payment payment = new Payment(order(), "bayarcash");
+
+        payment.cancel();
+
+        payment.activate(new PaymentSession(
+            "pi_after_callback", "https://checkout.test/payment-intent/pi_after_callback"
+        ));
+
+        assertThat(payment.getStatus()).isEqualTo(PaymentStatus.CANCELLED);
+        assertThat(payment.getProviderTransactionId()).isEqualTo("pi_after_callback");
+        assertThatThrownBy(payment::succeed).isInstanceOf(InvalidPaymentStateException.class);
     }
 
     private CustomerOrder order() {

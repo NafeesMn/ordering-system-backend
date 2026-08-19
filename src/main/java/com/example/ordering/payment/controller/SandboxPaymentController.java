@@ -5,6 +5,7 @@ import com.example.ordering.payment.service.SandboxPaymentSimulationService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import java.util.UUID;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Profile;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
@@ -14,6 +15,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 @Profile("demo")
+@ConditionalOnProperty(prefix = "app.payment.sandbox", name = "enabled", havingValue = "true")
 @RestController
 @RequestMapping("/api/v1/sandbox/payments")
 @SecurityRequirement(name = "bearerAuth")
