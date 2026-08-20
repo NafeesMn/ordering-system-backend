@@ -90,7 +90,7 @@ public class AuthController {
         return ResponseCookie.from(securityProperties.refreshToken().cookieName(), value)
             .httpOnly(true)
             .secure(securityProperties.refreshToken().cookieSecure())
-            .sameSite("Strict")
+            .sameSite("None")
             .path("/api/v1/auth")
             .maxAge(maxAge)
             .build();
