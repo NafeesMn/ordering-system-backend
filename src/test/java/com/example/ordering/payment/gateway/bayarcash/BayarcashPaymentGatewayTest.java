@@ -162,7 +162,7 @@ class BayarcashPaymentGatewayTest {
     @CsvSource({
         "0,IGNORED",
         "1,IGNORED",
-        "2,IGNORED",
+        "2,FAILED",
         "3,SUCCESS",
         "4,CANCELLED"
     })

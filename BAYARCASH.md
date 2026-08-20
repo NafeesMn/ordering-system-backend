@@ -70,7 +70,7 @@ Bayarcash callback statuses map as follows:
 | --- | --- |
 | `0` New | recorded, no state transition |
 | `1` Pending | recorded, no state transition |
-| `2` Failed attempt | recorded, no state transition; the same intent may later contain an approved attempt |
+| `2` Failed | payment failed, order cancelled, inventory restored |
 | `3` Success | payment successful, order payment confirmed |
 | `4` Cancelled | payment cancelled, order cancelled, inventory restored |
 

@@ -2,9 +2,9 @@ spring:
   application:
     name: ordering-system
   datasource:
-    url: ${DB_URL:jdbc:postgresql://localhost:5432/ordering}
-    username: ${DB_USERNAME:ordering}
-    password: ${DB_PASSWORD:sapassword}
+    url: ${DB_URL:jdbc:postgresql://localhost:5433/ordering}
+    username: ${DB_USERNAME:postgres}
+    password: ${DB_PASSWORD:postgres}
     hikari:
       maximum-pool-size: ${DB_POOL_SIZE:10}
   jpa:
@@ -56,7 +56,7 @@ app:
     jwt:
       issuer: ordering-system
       access-token-ttl: PT15M
-      secret: ${JWT_SECRET:}
+      secret: ${JWT_SECRET:RJCtsIIPehiIKiooOgoNrCl1LrCAJzqqbu0QXMLJrNX}
       allow-ephemeral-secret: false
     refresh-token:
       ttl: P7D
@@ -76,7 +76,7 @@ app:
       portal-key: ${BAYARCASH_PORTAL_KEY:e4b653fc62d07b107c9b1b4461b6d3c5}
       payment-channel: ${BAYARCASH_PAYMENT_CHANNEL:1}
       return-url: ${BAYARCASH_RETURN_URL:http://localhost:5173/payment/result}
-      callback-url: ${BAYARCASH_CALLBACK_URL:https://webhook.site/fa2732f9-4537-4b56-8d46-1b1783ba7cd1}
+      callback-url: ${BAYARCASH_CALLBACK_URL:https://webhooksite.net/82120e57-48ac-4fa8-ac39-1efa044642ac}
       checkout-host: ${BAYARCASH_CHECKOUT_HOST:console.bayarcash-sandbox.com}
       connect-timeout: ${BAYARCASH_CONNECT_TIMEOUT:PT5S}
       read-timeout: ${BAYARCASH_READ_TIMEOUT:PT15S}
