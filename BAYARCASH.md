@@ -1,4 +1,4 @@
-# Bayarcash sandbox payment setup
+# Bayarcash payment setup
 
 This backend integrates Bayarcash API v3 as a real hosted payment provider while keeping the existing
 `PaymentGateway` boundary. Browser redirects are informational only: a payment becomes successful only
@@ -21,8 +21,6 @@ default because Bayarcash documents FPX as the initially enabled channel.
 Copy the names from `.env.example` into the environment used to launch Spring Boot. At minimum, replace:
 
 ```text
-PAYMENT_DEFAULT_PROVIDER=bayarcash
-BAYARCASH_ENABLED=true
 BAYARCASH_API_TOKEN=...
 BAYARCASH_API_SECRET=...
 BAYARCASH_PORTAL_KEY=...
@@ -39,14 +37,9 @@ need to be loaded by your IDE, shell, container runtime, or deployment platform.
 
 ## 3. Configure the frontend
 
-The frontend needs no Bayarcash credential. Its safe display-only setting is:
-
-```text
-VITE_PAYMENT_ENVIRONMENT=sandbox
-```
-
-It calls only this backend, follows the validated hosted checkout URL, and polls the authenticated local
-payment resource after the browser returns.
+The frontend needs no Bayarcash credential or payment-environment switch. It calls only this backend,
+follows an allowlisted Bayarcash checkout URL, and polls the authenticated local payment resource after
+the browser returns.
 
 ## Payment flow
 

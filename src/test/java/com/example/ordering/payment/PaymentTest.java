@@ -16,7 +16,7 @@ class PaymentTest {
     @Test
     void snapshotsOrderMoneyAndAllowsOnlyPendingToProcessingToSuccess() {
         CustomerOrder order = order();
-        Payment payment = new Payment(order, "sandbox");
+        Payment payment = new Payment(order, "bayarcash");
 
         assertThat(payment.getAmount()).isEqualByComparingTo("18.25");
         assertThat(payment.getCurrency()).isEqualTo("MYR");
@@ -34,7 +34,7 @@ class PaymentTest {
 
     @Test
     void failureIsTerminalAndSessionMustBeComplete() {
-        Payment payment = new Payment(order(), "sandbox");
+        Payment payment = new Payment(order(), "bayarcash");
 
         assertThatThrownBy(() -> payment.activate(new PaymentSession("", "")))
             .isInstanceOf(IllegalArgumentException.class);

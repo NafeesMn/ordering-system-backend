@@ -4,8 +4,6 @@ import com.example.ordering.common.response.PageResponse;
 import com.example.ordering.inventory.dto.InventoryResponse;
 import com.example.ordering.inventory.dto.UpdateInventoryRequest;
 import com.example.ordering.inventory.service.AdminInventoryService;
-import io.swagger.v3.oas.annotations.Operation;
-import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
@@ -22,7 +20,6 @@ import org.springframework.web.bind.annotation.RestController;
 @Validated
 @RestController
 @RequestMapping("/api/v1/admin/inventory")
-@SecurityRequirement(name = "bearerAuth")
 public class AdminInventoryController {
 
     private final AdminInventoryService inventoryService;
@@ -32,7 +29,6 @@ public class AdminInventoryController {
     }
 
     @GetMapping
-    @Operation(summary = "List inventory for administration")
     public PageResponse<InventoryResponse> findInventory(
         @RequestParam(defaultValue = "0") @Min(0) int page,
         @RequestParam(defaultValue = "20") @Min(1) @Max(100) int size,
@@ -42,7 +38,6 @@ public class AdminInventoryController {
     }
 
     @PutMapping("/{productId}")
-    @Operation(summary = "Replace product stock using an optimistic version")
     public InventoryResponse replaceQuantity(
         @PathVariable UUID productId,
         @Valid @RequestBody UpdateInventoryRequest request

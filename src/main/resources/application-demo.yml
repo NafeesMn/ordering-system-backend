@@ -6,11 +6,3 @@ app:
   security:
     jwt:
       allow-ephemeral-secret: true
-  payment:
-    default-provider: ${PAYMENT_DEFAULT_PROVIDER:bayarcash}
-    sandbox:
-      enabled: ${PAYMENT_SANDBOX_ENABLED:false}
-      webhook-secret: ${PAYMENT_SANDBOX_WEBHOOK_SECRET:demo-only-sandbox-webhook-secret}
-      result-base-url: ${PAYMENT_RESULT_BASE_URL:http://localhost:8081/payment/result}
-    bayarcash:
-      enabled: ${BAYARCASH_ENABLED:true}

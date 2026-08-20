@@ -15,7 +15,6 @@ import com.example.ordering.cart.repository.CartRepository;
 import com.example.ordering.category.domain.CatalogStatus;
 import com.example.ordering.category.domain.Category;
 import com.example.ordering.common.exception.CartOperationException;
-import com.example.ordering.common.metrics.BusinessMetrics;
 import com.example.ordering.order.domain.CustomerOrder;
 import com.example.ordering.order.dto.OrderDetailResponse;
 import com.example.ordering.order.repository.OrderItemRepository;
@@ -49,7 +48,6 @@ class OrderServiceTest {
     @Mock UserRepository userRepository;
     @Mock OrderInventoryAllocationService inventoryAllocationService;
     @Mock OrderNumberGenerator orderNumberGenerator;
-    @Mock BusinessMetrics businessMetrics;
 
     private OrderService orderService;
 
@@ -57,8 +55,7 @@ class OrderServiceTest {
     void setUp() {
         orderService = new OrderService(
             orderRepository, orderItemRepository, historyRepository, cartRepository, cartItemRepository,
-            userRepository, inventoryAllocationService, new OrderPricingService(), orderNumberGenerator,
-            businessMetrics
+            userRepository, inventoryAllocationService, new OrderPricingService(), orderNumberGenerator
         );
     }
 
@@ -100,7 +97,6 @@ class OrderServiceTest {
         });
         verify(inventoryAllocationService).deduct(List.of(cartItem));
         verify(cartItemRepository).deleteAllInBatch(List.of(cartItem));
-        verify(businessMetrics).orderCreated();
     }
 
     @Test
@@ -117,6 +113,5 @@ class OrderServiceTest {
             .hasMessageContaining("Add at least one item");
         verify(inventoryAllocationService, never()).deduct(any());
         verify(orderRepository, never()).saveAndFlush(any());
-        verify(businessMetrics, never()).orderCreated();
     }
 }

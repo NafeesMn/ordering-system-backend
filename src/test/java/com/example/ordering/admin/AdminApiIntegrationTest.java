@@ -2,7 +2,9 @@ package com.example.ordering.admin;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.example.ordering.common.metrics.BusinessMetrics;
+import static com.example.ordering.payment.support.TestPaymentGatewayConfiguration.SIGNATURE_HEADER;
+import static com.example.ordering.payment.support.TestPaymentGatewayConfiguration.WEBHOOK_SECRET;
+
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
@@ -18,6 +20,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
 import org.springframework.http.HttpHeaders;
+import org.springframework.context.annotation.Import;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.postgresql.PostgreSQLContainer;
@@ -25,6 +28,7 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
 @Testcontainers(disabledWithoutDocker = true)
+@Import(com.example.ordering.payment.support.TestPaymentGatewayConfiguration.class)
 @SpringBootTest(
     webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
     properties = {
@@ -35,8 +39,6 @@ import tools.jackson.databind.ObjectMapper;
 class AdminApiIntegrationTest {
 
     private static final String PRODUCT_ID = "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaa1";
-    private static final String WEBHOOK_SECRET = "test-only-sandbox-webhook-secret";
-
     @Container
     @ServiceConnection
     static final PostgreSQLContainer POSTGRES = new PostgreSQLContainer("postgres:17-alpine")
@@ -49,9 +51,6 @@ class AdminApiIntegrationTest {
 
     @Autowired
     private ObjectMapper objectMapper;
-
-    @Autowired
-    private BusinessMetrics businessMetrics;
 
     private final HttpClient httpClient = HttpClient.newHttpClient();
 
@@ -67,28 +66,15 @@ class AdminApiIntegrationTest {
     }
 
     @Test
-    void observabilityExposesPublicHealthButProtectsMetricsAndPropagatesCorrelationIds() throws Exception {
-        HttpRequest healthRequest = HttpRequest.newBuilder(URI.create("http://localhost:" + port + "/actuator/health"))
+    void healthEndpointPropagatesCorrelationIds() throws Exception {
+        HttpRequest healthRequest = HttpRequest.newBuilder(URI.create("http://localhost:" + port + "/api/v1/health"))
             .header("X-Correlation-ID", "phase7-observability-test")
             .GET()
             .build();
         HttpResponse<String> health = httpClient.send(healthRequest, HttpResponse.BodyHandlers.ofString());
         assertThat(health.statusCode()).isEqualTo(200);
         assertThat(health.headers().firstValue("X-Correlation-ID")).contains("phase7-observability-test");
-        assertThat(health.body()).contains("\"status\":\"UP\"").doesNotContain("components");
-
-        String customer = registerCustomer();
-        String admin = login("admin@example.com", "password");
-        assertThat(request("GET", "/actuator/metrics", null, null, null).statusCode()).isEqualTo(401);
-        assertThat(request("GET", "/actuator/metrics", customer, null, null).statusCode()).isEqualTo(403);
-        assertThat(send("GET", "/actuator/metrics", admin, null, null, 200).body())
-            .contains("orders_created_total", "payments_success_total", "payments_failed_total");
-        businessMetrics.orderCreated();
-        businessMetrics.paymentSucceeded();
-        businessMetrics.paymentFailed();
-        assertThat(prometheus(admin).body())
-            .contains("# TYPE orders_total counter", "payments_success_total", "payments_failed_total");
-        assertThat(request("GET", "/actuator/env", admin, null, null).statusCode()).isEqualTo(403);
+        assertThat(health.body()).contains("\"status\":\"UP\"");
     }
 
     @Test
@@ -146,7 +132,7 @@ class AdminApiIntegrationTest {
         String payload = """
             {"eventId":"evt_%s","eventType":"payment.succeeded","transactionId":"%s","amount":%s,"currency":"MYR"}
             """.formatted(UUID.randomUUID(), payment.get("providerTransactionId").asText(), payment.get("amount").asText()).trim();
-        send("POST", "/api/v1/webhooks/payments/sandbox", null, payload, signature(payload), 200);
+        send("POST", "/api/v1/webhooks/payments/bayarcash", null, payload, signature(payload), 200);
 
         assertThat(request(
             "PATCH", "/api/v1/admin/orders/" + orderNumber + "/status", customer,
@@ -176,10 +162,6 @@ class AdminApiIntegrationTest {
         assertThat(dashboard.get("revenue").decimalValue()).isGreaterThanOrEqualTo(payment.get("amount").decimalValue());
         assertThat(dashboard.get("recentOrders").toString()).contains(orderNumber);
         assertThat(dashboard.get("topSellingProducts").toString()).contains("Flat White");
-        JsonNode orderMetric = json(send(
-            "GET", "/actuator/metrics/orders_created_total", admin, null, null, 200
-        ));
-        assertThat(orderMetric.get("measurements").get(0).get("value").asDouble()).isGreaterThanOrEqualTo(1.0);
     }
 
     private String registerCustomer() throws Exception {
@@ -215,20 +197,9 @@ class AdminApiIntegrationTest {
             .header("Accept", "application/json");
         if (token != null) builder.header(HttpHeaders.AUTHORIZATION, "Bearer " + token);
         if (body != null) builder.header("Content-Type", "application/json");
-        if (signature != null) builder.header("X-Sandbox-Signature", signature);
+        if (signature != null) builder.header(SIGNATURE_HEADER, signature);
         builder.method(method, body == null ? HttpRequest.BodyPublishers.noBody() : HttpRequest.BodyPublishers.ofString(body));
         return httpClient.send(builder.build(), HttpResponse.BodyHandlers.ofString());
-    }
-
-    private HttpResponse<String> prometheus(String token) throws Exception {
-        HttpRequest request = HttpRequest.newBuilder(URI.create("http://localhost:" + port + "/actuator/prometheus"))
-            .header("Accept", "text/plain")
-            .header(HttpHeaders.AUTHORIZATION, "Bearer " + token)
-            .GET()
-            .build();
-        HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
-        assertThat(response.statusCode()).as(response.body()).isEqualTo(200);
-        return response;
     }
 
     private JsonNode json(HttpResponse<String> response) throws Exception {

@@ -28,7 +28,7 @@ class PaymentWebhookControllerTest {
     void passesFormEncodedBayarcashCallbackToProviderVerifierWithoutRewritingIt() throws Exception {
         PaymentWebhookService service = mock(PaymentWebhookService.class);
         UUID paymentId = UUID.fromString("aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee");
-        when(service.process(eq("bayarcash"), eq("transaction_id=trx_123&status=3"), anyMap()))
+        when(service.process(eq("transaction_id=trx_123&status=3"), anyMap()))
             .thenReturn(new PaymentWebhookResponse(
                 "bayarcash:trx_123:3",
                 paymentId,
@@ -48,7 +48,7 @@ class PaymentWebhookControllerTest {
             .andExpect(jsonPath("$.paymentStatus").value("SUCCESS"));
 
         ArgumentCaptor<String> payload = ArgumentCaptor.forClass(String.class);
-        verify(service).process(eq("bayarcash"), payload.capture(), anyMap());
+        verify(service).process(payload.capture(), anyMap());
         assertThat(payload.getValue()).isEqualTo("transaction_id=trx_123&status=3");
     }
 }

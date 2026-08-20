@@ -6,8 +6,6 @@ import com.example.ordering.order.dto.AdminOrderDetailResponse;
 import com.example.ordering.order.dto.AdminOrderSummaryResponse;
 import com.example.ordering.order.dto.UpdateOrderStatusRequest;
 import com.example.ordering.order.service.AdminOrderService;
-import io.swagger.v3.oas.annotations.Operation;
-import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
@@ -26,7 +24,6 @@ import org.springframework.web.bind.annotation.RestController;
 @Validated
 @RestController
 @RequestMapping("/api/v1/admin/orders")
-@SecurityRequirement(name = "bearerAuth")
 public class AdminOrderController {
 
     private final AdminOrderService orderService;
@@ -36,7 +33,6 @@ public class AdminOrderController {
     }
 
     @GetMapping
-    @Operation(summary = "Search and list all customer orders")
     public PageResponse<AdminOrderSummaryResponse> find(
         @RequestParam(defaultValue = "0") @Min(0) int page,
         @RequestParam(defaultValue = "20") @Min(1) @Max(100) int size,
@@ -47,13 +43,11 @@ public class AdminOrderController {
     }
 
     @GetMapping("/{orderNumber}")
-    @Operation(summary = "Get a customer order with its status history")
     public AdminOrderDetailResponse find(@PathVariable String orderNumber) {
         return orderService.find(orderNumber);
     }
 
     @PatchMapping("/{orderNumber}/status")
-    @Operation(summary = "Advance a paid order through fulfillment")
     public AdminOrderDetailResponse updateStatus(
         @AuthenticationPrincipal Jwt jwt,
         @PathVariable String orderNumber,

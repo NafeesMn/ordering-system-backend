@@ -12,7 +12,6 @@ class BayarcashConfigurationTest {
         .withUserConfiguration(BayarcashConfiguration.class)
         .withBean(ObjectMapper.class, ObjectMapper::new)
         .withPropertyValues(
-            "app.payment.bayarcash.enabled=true",
             "app.payment.bayarcash.base-url=https://api.console.bayarcash-sandbox.com/v3",
             "app.payment.bayarcash.api-token=test-token",
             "app.payment.bayarcash.secret-key=test-secret",
@@ -26,7 +25,7 @@ class BayarcashConfigurationTest {
         );
 
     @Test
-    void bindsSandboxConfigurationAndRegistersGateway() {
+    void bindsConfigurationAndRegistersGateway() {
         contextRunner.run(context -> {
             assertThat(context).hasNotFailed();
             assertThat(context).hasSingleBean(BayarcashPaymentGateway.class);

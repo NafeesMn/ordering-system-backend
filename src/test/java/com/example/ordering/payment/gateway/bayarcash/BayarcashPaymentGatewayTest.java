@@ -224,7 +224,6 @@ class BayarcashPaymentGatewayTest {
 
     private BayarcashProperties properties() {
         return new BayarcashProperties(
-            true,
             URI.create("https://api.console.bayarcash-sandbox.com/v3"),
             "test-only-api-token",
             SECRET,

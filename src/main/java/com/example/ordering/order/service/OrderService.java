@@ -7,7 +7,6 @@ import com.example.ordering.cart.repository.CartRepository;
 import com.example.ordering.category.domain.CatalogStatus;
 import com.example.ordering.common.exception.CartOperationException;
 import com.example.ordering.common.exception.ResourceNotFoundException;
-import com.example.ordering.common.metrics.BusinessMetrics;
 import com.example.ordering.common.response.PageResponse;
 import com.example.ordering.order.domain.CustomerOrder;
 import com.example.ordering.order.domain.OrderItem;
@@ -49,7 +48,6 @@ public class OrderService {
     private final OrderInventoryAllocationService inventoryAllocationService;
     private final OrderPricingService pricingService;
     private final OrderNumberGenerator orderNumberGenerator;
-    private final BusinessMetrics businessMetrics;
 
     public OrderService(
         OrderRepository orderRepository,
@@ -60,8 +58,7 @@ public class OrderService {
         UserRepository userRepository,
         OrderInventoryAllocationService inventoryAllocationService,
         OrderPricingService pricingService,
-        OrderNumberGenerator orderNumberGenerator,
-        BusinessMetrics businessMetrics
+        OrderNumberGenerator orderNumberGenerator
     ) {
         this.orderRepository = orderRepository;
         this.orderItemRepository = orderItemRepository;
@@ -72,7 +69,6 @@ public class OrderService {
         this.inventoryAllocationService = inventoryAllocationService;
         this.pricingService = pricingService;
         this.orderNumberGenerator = orderNumberGenerator;
-        this.businessMetrics = businessMetrics;
     }
 
     @Transactional
@@ -104,7 +100,6 @@ public class OrderService {
         cartItemRepository.deleteAllInBatch(cartItems);
         cart.touch();
         cartRepository.save(cart);
-        businessMetrics.orderCreated();
         log.atInfo()
             .addKeyValue("event", "order_created")
             .addKeyValue("orderNumber", order.getOrderNumber())

@@ -2,7 +2,6 @@ package com.example.ordering.payment.webhook;
 
 import com.example.ordering.common.exception.InvalidPaymentStateException;
 import com.example.ordering.common.exception.ResourceNotFoundException;
-import com.example.ordering.common.metrics.BusinessMetrics;
 import com.example.ordering.order.domain.CustomerOrder;
 import com.example.ordering.order.domain.OrderStatus;
 import com.example.ordering.order.domain.OrderStatusHistory;
@@ -31,20 +30,17 @@ public class PaymentWebhookProcessor {
     private final PaymentTransactionRepository transactionRepository;
     private final OrderStatusHistoryRepository historyRepository;
     private final OrderInventoryAllocationService inventoryAllocationService;
-    private final BusinessMetrics businessMetrics;
 
     public PaymentWebhookProcessor(
         PaymentRepository paymentRepository,
         PaymentTransactionRepository transactionRepository,
         OrderStatusHistoryRepository historyRepository,
-        OrderInventoryAllocationService inventoryAllocationService,
-        BusinessMetrics businessMetrics
+        OrderInventoryAllocationService inventoryAllocationService
     ) {
         this.paymentRepository = paymentRepository;
         this.transactionRepository = transactionRepository;
         this.historyRepository = historyRepository;
         this.inventoryAllocationService = inventoryAllocationService;
-        this.businessMetrics = businessMetrics;
     }
 
     @Transactional
@@ -86,7 +82,6 @@ public class PaymentWebhookProcessor {
             historyRepository.save(new OrderStatusHistory(
                 order, previous, OrderStatus.PAYMENT_CONFIRMED, "PAYMENT:" + provider
             ));
-            businessMetrics.paymentSucceeded();
         } else if (webhook.outcome() == WebhookOutcome.FAILED) {
             payment.fail();
             OrderStatus previous = order.failPayment();
@@ -94,7 +89,6 @@ public class PaymentWebhookProcessor {
             historyRepository.save(new OrderStatusHistory(
                 order, previous, OrderStatus.CANCELLED, "PAYMENT:" + provider
             ));
-            businessMetrics.paymentFailed();
         } else if (webhook.outcome() == WebhookOutcome.CANCELLED) {
             payment.cancel();
             OrderStatus previous = order.cancelPayment();
@@ -102,7 +96,6 @@ public class PaymentWebhookProcessor {
             historyRepository.save(new OrderStatusHistory(
                 order, previous, OrderStatus.CANCELLED, "PAYMENT:" + provider
             ));
-            businessMetrics.paymentFailed();
         }
 
         paymentRepository.save(payment);

@@ -5,8 +5,6 @@ import com.example.ordering.common.exception.PaymentWebhookException;
 import com.example.ordering.payment.gateway.PaymentGateway;
 import com.example.ordering.payment.gateway.PaymentRequest;
 import com.example.ordering.payment.gateway.PaymentSession;
-import com.example.ordering.payment.gateway.RefundRequest;
-import com.example.ordering.payment.gateway.RefundResult;
 import com.example.ordering.payment.gateway.VerifiedWebhook;
 import com.example.ordering.payment.gateway.WebhookOutcome;
 import java.math.BigDecimal;
@@ -133,14 +131,6 @@ public class BayarcashPaymentGateway implements PaymentGateway {
     }
 
     @Override
-    public RefundResult refund(RefundRequest request) {
-        throw new PaymentGatewayException(
-            "PAYMENT_REFUND_UNSUPPORTED",
-            "Bayarcash refunds are not supported by this integration"
-        );
-    }
-
-    @Override
     public VerifiedWebhook verifyWebhook(String payload, Map<String, String> headers) {
         Map<String, String> callback = parseCallback(payload);
         // verifyCallbackChecksum(callback);
@@ -158,7 +148,6 @@ public class BayarcashPaymentGateway implements PaymentGateway {
             throw malformed("Bayarcash callback order_number is invalid");
         }
         BigDecimal amount = decimal(callback, "amount");
-        // String currency = required(callback, "currency").toUpperCase(Locale.ROOT);
         String currency = "MYR";
         int status = integer(callback, "status");
         WebhookOutcome outcome = switch (status) {
@@ -222,6 +211,9 @@ public class BayarcashPaymentGateway implements PaymentGateway {
         try {
             supplied = HexFormat.of().parseHex(suppliedChecksum);
         } catch (IllegalArgumentException exception) {
+            throw invalidSignature();
+        }
+        if (supplied.length != 32) {
             throw invalidSignature();
         }
         Map<String, String> signedFields = new LinkedHashMap<>();

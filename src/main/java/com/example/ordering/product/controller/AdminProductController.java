@@ -7,8 +7,6 @@ import com.example.ordering.product.dto.CreateProductRequest;
 import com.example.ordering.product.dto.UpdateProductRequest;
 import com.example.ordering.product.dto.UpdateProductStatusRequest;
 import com.example.ordering.product.service.AdminProductService;
-import io.swagger.v3.oas.annotations.Operation;
-import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
@@ -29,7 +27,6 @@ import org.springframework.web.bind.annotation.RestController;
 @Validated
 @RestController
 @RequestMapping("/api/v1/admin/products")
-@SecurityRequirement(name = "bearerAuth")
 public class AdminProductController {
 
     private final AdminProductService productService;
@@ -39,7 +36,6 @@ public class AdminProductController {
     }
 
     @GetMapping
-    @Operation(summary = "List all products for administration")
     public PageResponse<AdminProductResponse> find(
         @RequestParam(defaultValue = "0") @Min(0) int page,
         @RequestParam(defaultValue = "20") @Min(1) @Max(100) int size,
@@ -51,13 +47,11 @@ public class AdminProductController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    @Operation(summary = "Create a product and its inventory")
     public AdminProductResponse create(@Valid @RequestBody CreateProductRequest request) {
         return productService.create(request);
     }
 
     @PutMapping("/{productId}")
-    @Operation(summary = "Update a product")
     public AdminProductResponse update(
         @PathVariable UUID productId,
         @Valid @RequestBody UpdateProductRequest request
@@ -66,7 +60,6 @@ public class AdminProductController {
     }
 
     @PatchMapping("/{productId}/status")
-    @Operation(summary = "Enable or disable a product")
     public AdminProductResponse changeStatus(
         @PathVariable UUID productId,
         @Valid @RequestBody UpdateProductStatusRequest request

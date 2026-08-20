@@ -4,8 +4,6 @@ import com.example.ordering.cart.dto.AddCartItemRequest;
 import com.example.ordering.cart.dto.CartResponse;
 import com.example.ordering.cart.dto.UpdateCartItemRequest;
 import com.example.ordering.cart.service.CartService;
-import io.swagger.v3.oas.annotations.Operation;
-import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import jakarta.validation.Valid;
 import java.util.UUID;
 import org.springframework.http.HttpStatus;
@@ -23,7 +21,6 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/api/v1/cart")
-@SecurityRequirement(name = "bearerAuth")
 public class CartController {
 
     private final CartService cartService;
@@ -33,20 +30,17 @@ public class CartController {
     }
 
     @GetMapping
-    @Operation(summary = "Get the authenticated customer's cart")
     public CartResponse getCart(@AuthenticationPrincipal Jwt jwt) {
         return cartService.getCart(subject(jwt));
     }
 
     @PostMapping("/items")
     @ResponseStatus(HttpStatus.CREATED)
-    @Operation(summary = "Add a product to the authenticated customer's cart")
     public CartResponse addItem(@AuthenticationPrincipal Jwt jwt, @Valid @RequestBody AddCartItemRequest request) {
         return cartService.addItem(subject(jwt), request);
     }
 
     @PutMapping("/items/{itemId}")
-    @Operation(summary = "Replace a cart item's quantity")
     public CartResponse updateItem(
         @AuthenticationPrincipal Jwt jwt,
         @PathVariable UUID itemId,
@@ -56,7 +50,6 @@ public class CartController {
     }
 
     @DeleteMapping("/items/{itemId}")
-    @Operation(summary = "Remove a cart item")
     public CartResponse removeItem(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID itemId) {
         return cartService.removeItem(subject(jwt), itemId);
     }

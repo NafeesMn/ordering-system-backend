@@ -7,8 +7,6 @@ import com.example.ordering.category.dto.UpdateCatalogStatusRequest;
 import com.example.ordering.category.dto.UpdateCategoryRequest;
 import com.example.ordering.category.service.AdminCategoryService;
 import com.example.ordering.common.response.PageResponse;
-import io.swagger.v3.oas.annotations.Operation;
-import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
@@ -29,7 +27,6 @@ import org.springframework.web.bind.annotation.RestController;
 @Validated
 @RestController
 @RequestMapping("/api/v1/admin/categories")
-@SecurityRequirement(name = "bearerAuth")
 public class AdminCategoryController {
 
     private final AdminCategoryService categoryService;
@@ -39,7 +36,6 @@ public class AdminCategoryController {
     }
 
     @GetMapping
-    @Operation(summary = "List all categories for administration")
     public PageResponse<AdminCategoryResponse> find(
         @RequestParam(defaultValue = "0") @Min(0) int page,
         @RequestParam(defaultValue = "20") @Min(1) @Max(100) int size,
@@ -51,13 +47,11 @@ public class AdminCategoryController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    @Operation(summary = "Create a category")
     public AdminCategoryResponse create(@Valid @RequestBody CreateCategoryRequest request) {
         return categoryService.create(request);
     }
 
     @PutMapping("/{categoryId}")
-    @Operation(summary = "Update a category")
     public AdminCategoryResponse update(
         @PathVariable UUID categoryId,
         @Valid @RequestBody UpdateCategoryRequest request
@@ -66,7 +60,6 @@ public class AdminCategoryController {
     }
 
     @PatchMapping("/{categoryId}/status")
-    @Operation(summary = "Enable or disable a category")
     public AdminCategoryResponse changeStatus(
         @PathVariable UUID categoryId,
         @Valid @RequestBody UpdateCatalogStatusRequest request

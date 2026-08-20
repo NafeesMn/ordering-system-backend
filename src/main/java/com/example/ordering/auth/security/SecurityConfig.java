@@ -42,17 +42,10 @@ public class SecurityConfig {
                     "/api/v1/auth/refresh",
                     "/api/v1/auth/logout",
                     "/api/v1/health",
-                    "/api/v1/webhooks/payments/**",
+                    "/api/v1/webhooks/payments/bayarcash",
                     "/api/v1/products/**",
-                    "/api/v1/categories/**",
-                    "/v3/api-docs/**",
-                    "/swagger-ui.html",
-                    "/swagger-ui/**"
+                    "/api/v1/categories/**"
                 ).permitAll()
-                .requestMatchers("/actuator/health", "/actuator/health/**").permitAll()
-                .requestMatchers("/actuator/metrics", "/actuator/metrics/**", "/actuator/prometheus")
-                    .hasRole("ADMIN")
-                .requestMatchers("/actuator/**").denyAll()
                 .requestMatchers("/api/v1/admin/**").hasRole("ADMIN")
                 .requestMatchers("/api/v1/**").authenticated()
                 .anyRequest().permitAll()

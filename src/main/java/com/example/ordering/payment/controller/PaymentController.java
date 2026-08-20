@@ -2,8 +2,6 @@ package com.example.ordering.payment.controller;
 
 import com.example.ordering.payment.dto.PaymentResponse;
 import com.example.ordering.payment.service.PaymentService;
-import io.swagger.v3.oas.annotations.Operation;
-import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import java.util.UUID;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -17,7 +15,6 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/api/v1")
-@SecurityRequirement(name = "bearerAuth")
 public class PaymentController {
 
     private final PaymentService paymentService;
@@ -28,7 +25,6 @@ public class PaymentController {
 
     @PostMapping("/orders/{orderNumber}/payments")
     @ResponseStatus(HttpStatus.CREATED)
-    @Operation(summary = "Initiate payment for an owned unpaid order")
     public PaymentResponse initiate(
         @AuthenticationPrincipal Jwt jwt,
         @PathVariable String orderNumber
@@ -37,7 +33,6 @@ public class PaymentController {
     }
 
     @GetMapping("/payments/{paymentId}")
-    @Operation(summary = "Get the authenticated customer's payment")
     public PaymentResponse find(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID paymentId) {
         return paymentService.find(subject(jwt), paymentId);
     }

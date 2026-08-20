@@ -13,7 +13,6 @@ import com.example.ordering.order.domain.CustomerOrder;
 import com.example.ordering.payment.domain.Payment;
 import com.example.ordering.payment.dto.PaymentResponse;
 import com.example.ordering.payment.gateway.PaymentGateway;
-import com.example.ordering.payment.gateway.PaymentGatewayRegistry;
 import com.example.ordering.payment.gateway.PaymentRequest;
 import com.example.ordering.payment.gateway.PaymentSession;
 import com.example.ordering.payment.service.PaymentLifecycleService;
@@ -32,9 +31,6 @@ import org.mockito.junit.jupiter.MockitoExtension;
 class PaymentServiceTest {
 
     @Mock
-    private PaymentGatewayRegistry gatewayRegistry;
-
-    @Mock
     private PaymentLifecycleService lifecycleService;
 
     @Mock
@@ -44,9 +40,8 @@ class PaymentServiceTest {
 
     @BeforeEach
     void setUp() {
-        paymentService = new PaymentService(gatewayRegistry, lifecycleService);
-        when(gatewayRegistry.defaultGateway()).thenReturn(gateway);
-        when(gateway.provider()).thenReturn("sandbox");
+        paymentService = new PaymentService(gateway, lifecycleService);
+        when(gateway.provider()).thenReturn("bayarcash");
     }
 
     @Test
@@ -56,7 +51,7 @@ class PaymentServiceTest {
         Payment payment = payment(paymentId);
         PaymentSession session = new PaymentSession("txn_123", "https://checkout.test/session");
         PaymentResponse expected = mock(PaymentResponse.class);
-        when(lifecycleService.begin(userId, "ORD-1", "sandbox")).thenReturn(payment);
+        when(lifecycleService.begin(userId, "ORD-1", "bayarcash")).thenReturn(payment);
         when(gateway.createPayment(any(PaymentRequest.class))).thenReturn(session);
         when(lifecycleService.activate(paymentId, session)).thenReturn(expected);
 
@@ -76,11 +71,11 @@ class PaymentServiceTest {
         PaymentGatewayException failure = new PaymentGatewayException(
             "PAYMENT_GATEWAY_ERROR", "Provider unavailable"
         );
-        when(lifecycleService.begin(userId, "ORD-2", "sandbox")).thenReturn(payment);
+        when(lifecycleService.begin(userId, "ORD-2", "bayarcash")).thenReturn(payment);
         when(gateway.createPayment(any(PaymentRequest.class))).thenThrow(failure);
 
         assertThatThrownBy(() -> paymentService.initiate(userId, "ORD-2")).isSameAs(failure);
-        verify(lifecycleService).failInitiation(paymentId, "sandbox");
+        verify(lifecycleService).failInitiation(paymentId, "bayarcash");
         verify(lifecycleService, never()).activate(any(), any());
     }
 
@@ -92,7 +87,7 @@ class PaymentServiceTest {
         PaymentGatewayException failure = new PaymentGatewayException(
             "PAYMENT_GATEWAY_RESULT_UNKNOWN", "Provider result unknown"
         );
-        when(lifecycleService.begin(userId, "ORD-3", "sandbox")).thenReturn(payment);
+        when(lifecycleService.begin(userId, "ORD-3", "bayarcash")).thenReturn(payment);
         when(gateway.createPayment(any(PaymentRequest.class))).thenThrow(failure);
 
         assertThatThrownBy(() -> paymentService.initiate(userId, "ORD-3")).isSameAs(failure);

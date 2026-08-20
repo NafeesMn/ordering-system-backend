@@ -10,7 +10,6 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import com.example.ordering.common.exception.InvalidPaymentStateException;
-import com.example.ordering.common.metrics.BusinessMetrics;
 import com.example.ordering.order.domain.CustomerOrder;
 import com.example.ordering.order.domain.OrderStatus;
 import com.example.ordering.order.domain.PaymentStatus;
@@ -47,9 +46,6 @@ class PaymentWebhookProcessorTest {
     @Mock
     private OrderInventoryAllocationService inventoryAllocationService;
 
-    @Mock
-    private BusinessMetrics businessMetrics;
-
     private PaymentWebhookProcessor processor;
     private Payment payment;
     private CustomerOrder order;
@@ -60,8 +56,7 @@ class PaymentWebhookProcessorTest {
             paymentRepository,
             transactionRepository,
             historyRepository,
-            inventoryAllocationService,
-            businessMetrics
+            inventoryAllocationService
         );
         payment = mock(Payment.class);
         order = mock(CustomerOrder.class);
@@ -92,7 +87,6 @@ class PaymentWebhookProcessorTest {
         verify(payment).cancel();
         verify(order).cancelPayment();
         verify(inventoryAllocationService).restore(order);
-        verify(businessMetrics).paymentFailed();
         verify(historyRepository).save(any());
         verify(transactionRepository).saveAndFlush(any(PaymentTransaction.class));
     }

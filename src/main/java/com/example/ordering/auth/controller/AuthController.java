@@ -7,7 +7,6 @@ import com.example.ordering.auth.dto.RegisterRequest;
 import com.example.ordering.auth.security.SecurityProperties;
 import com.example.ordering.auth.service.AuthService;
 import com.example.ordering.auth.service.IssuedSession;
-import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -75,7 +74,6 @@ public class AuthController {
     }
 
     @GetMapping("/me")
-    @SecurityRequirement(name = "bearerAuth")
     AuthUserResponse me(@AuthenticationPrincipal Jwt jwt) {
         return authService.currentUser(UUID.fromString(jwt.getSubject()));
     }

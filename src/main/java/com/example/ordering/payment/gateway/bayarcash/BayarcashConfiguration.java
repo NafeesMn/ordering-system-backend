@@ -2,7 +2,6 @@ package com.example.ordering.payment.gateway.bayarcash;
 
 import java.net.http.HttpClient;
 import java.time.Duration;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -13,7 +12,6 @@ import tools.jackson.databind.ObjectMapper;
 
 @Configuration(proxyBeanMethods = false)
 @EnableConfigurationProperties(BayarcashProperties.class)
-@ConditionalOnProperty(prefix = "app.payment.bayarcash", name = "enabled", havingValue = "true")
 public class BayarcashConfiguration {
 
     @Bean

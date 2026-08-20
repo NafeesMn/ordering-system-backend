@@ -68,12 +68,8 @@ class ProductApiIntegrationTest {
     }
 
     @Test
-    void healthAndOpenApiEndpointsAreAvailable() throws Exception {
+    void healthEndpointIsAvailable() throws Exception {
         assertThat(get("/api/v1/health").statusCode()).isEqualTo(200);
-        HttpResponse<String> openApi = get("/v3/api-docs");
-        assertThat(openApi.statusCode()).isEqualTo(200);
-        assertThat(openApi.body()).contains("Ordering System API");
-        assertThat(openApi.body()).contains("/api/v1/products");
     }
 
     private HttpResponse<String> get(String path) throws Exception {

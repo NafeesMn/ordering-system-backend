@@ -4,7 +4,6 @@ import com.example.ordering.common.exception.PaymentGatewayException;
 import com.example.ordering.payment.domain.Payment;
 import com.example.ordering.payment.dto.PaymentResponse;
 import com.example.ordering.payment.gateway.PaymentGateway;
-import com.example.ordering.payment.gateway.PaymentGatewayRegistry;
 import com.example.ordering.payment.gateway.PaymentRequest;
 import com.example.ordering.payment.gateway.PaymentSession;
 import java.util.UUID;
@@ -17,16 +16,15 @@ public class PaymentService {
 
     private static final Logger log = LoggerFactory.getLogger(PaymentService.class);
 
-    private final PaymentGatewayRegistry gatewayRegistry;
+    private final PaymentGateway gateway;
     private final PaymentLifecycleService lifecycleService;
 
-    public PaymentService(PaymentGatewayRegistry gatewayRegistry, PaymentLifecycleService lifecycleService) {
-        this.gatewayRegistry = gatewayRegistry;
+    public PaymentService(PaymentGateway gateway, PaymentLifecycleService lifecycleService) {
+        this.gateway = gateway;
         this.lifecycleService = lifecycleService;
     }
 
     public PaymentResponse initiate(UUID userPublicId, String orderNumber) {
-        PaymentGateway gateway = gatewayRegistry.defaultGateway();
         Payment payment = lifecycleService.begin(userPublicId, orderNumber, gateway.provider());
         log.atInfo()
             .addKeyValue("event", "payment_initiated")

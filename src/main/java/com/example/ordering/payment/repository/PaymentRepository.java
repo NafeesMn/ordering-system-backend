@@ -51,19 +51,6 @@ public interface PaymentRepository extends JpaRepository<Payment, Long> {
         @Param("userPublicId") UUID userPublicId
     );
 
-    @Query("""
-        SELECT p FROM Payment p
-        JOIN FETCH p.order o
-        WHERE p.provider = :provider
-          AND p.providerTransactionId = :transactionId
-          AND o.user.publicId = :userPublicId
-        """)
-    Optional<Payment> findOwnedByProviderTransaction(
-        @Param("provider") String provider,
-        @Param("transactionId") String transactionId,
-        @Param("userPublicId") UUID userPublicId
-    );
-
     @Query("SELECT COALESCE(SUM(p.amount), 0) FROM Payment p WHERE p.status = :status")
     BigDecimal sumAmountByStatus(@Param("status") PaymentStatus status);
 }

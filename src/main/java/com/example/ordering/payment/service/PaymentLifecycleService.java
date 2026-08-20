@@ -79,16 +79,6 @@ public class PaymentLifecycleService {
         return toResponse(payment);
     }
 
-    @Transactional(readOnly = true)
-    public Payment findOwnedByProviderTransaction(
-        UUID userPublicId,
-        String provider,
-        String providerTransactionId
-    ) {
-        return paymentRepository.findOwnedByProviderTransaction(provider, providerTransactionId, userPublicId)
-            .orElseThrow(this::paymentNotFound);
-    }
-
     public PaymentResponse toResponse(Payment payment) {
         String checkoutUrl = payment.getStatus() == PaymentStatus.PENDING
             || payment.getStatus() == PaymentStatus.PROCESSING

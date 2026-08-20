@@ -6,7 +6,6 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 
 @ConfigurationProperties(prefix = "app.payment.bayarcash")
 public record BayarcashProperties(
-    boolean enabled,
     URI baseUrl,
     String apiToken,
     String secretKey,

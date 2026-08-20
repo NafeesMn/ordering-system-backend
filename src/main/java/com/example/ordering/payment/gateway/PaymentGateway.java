@@ -8,7 +8,5 @@ public interface PaymentGateway {
 
     PaymentSession createPayment(PaymentRequest request);
 
-    RefundResult refund(RefundRequest request);
-
     VerifiedWebhook verifyWebhook(String payload, Map<String, String> headers);
 }
